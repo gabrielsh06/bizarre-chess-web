@@ -6,7 +6,7 @@
     <div class="game__lobby">
       <div class="game__create">
         <span class="game__label game__label--create">Create your game</span>
-        <button (click)="createGame()" type="button" class="game__btn game__btn--create">
+        <button (click)="startGame()" type="button" class="game__btn game__btn--create">
           Start a game
         </button>
       </div>
@@ -33,11 +33,11 @@
       </div>
     </div>
     <div class="game__chess">
-      @if (gameCode()) {
+      @if (roomCode()) {
         <div class="game__code-display">
           <span>
             Game Code:
-            <strong>{{ gameCode() }}</strong>
+            <strong>{{ roomCode() }}</strong>
           </span>
         </div>
       }

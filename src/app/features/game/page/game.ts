@@ -1,8 +1,9 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { GameHttp } from '../services/game-http';
-import { type BoardResponse, type Square } from '../models/game-board';
+import { type BoardResponse, type Square, type Color } from '../models/game-board';
 import { Board } from '../components/board/board';
 import { GameSocket } from '../services/game-socket';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   imports: [Board],
@@ -13,7 +14,9 @@ import { GameSocket } from '../services/game-socket';
 export class Game {
   private gameHttp = inject(GameHttp);
   private gameSocket = inject(GameSocket);
-  gameCode = signal<string>('');
+  private playerId: string | null = null;
+  private playerColor: Color | null = null;
+  roomCode = signal<string>('');
   board = signal<BoardResponse>({
     rows: 8,
     columns: 8,
@@ -32,30 +35,49 @@ export class Game {
     });
   }
 
-  createGame() {
-    this.gameHttp.createGame().subscribe({
-      next: (response) => {
-        this.board.set(response.boardResponse);
-        this.gameCode.set(response.gameCode);
-        this.gameSocket.connect(response.gameCode);
-      },
-      error: (error) => console.log('Error while creating game', error),
-    });
+  async startGame() {
+    const roomCode = await this.createGame();
+    await this.enterRoom(roomCode);
   }
 
-  joinGame(gameCode: string) {
-    this.gameHttp.getGameBoard(gameCode).subscribe({
-      next: (response) => {
-        this.board.set(response);
-        this.gameCode.set(gameCode);
-        this.gameSocket.connect(gameCode);
-      },
-      error: (error) => console.log('Game not found', error),
-    });
+  async joinGame(roomCode: string) {
+    await this.enterRoom(roomCode);
+  }
+
+  private async enterRoom(roomCode: string) {
+    this.roomCode.set(roomCode);
+
+    const board = await this.getBoard(roomCode);
+    this.board.set(board);
+
+    await this.assignPlayer(roomCode);
+    this.gameSocket.connect(roomCode);
+  }
+
+  async createGame(): Promise<string> {
+    const response = await firstValueFrom(this.gameHttp.createGame());
+    return response.roomCode;
+  }
+
+  async getBoard(roomCode: string): Promise<BoardResponse> {
+    const response = await firstValueFrom(this.gameHttp.getGameBoard(roomCode));
+    this.board.set(response);
+    return response;
+  }
+
+  async assignPlayer(roomCode: string) {
+    const response = await firstValueFrom(this.gameHttp.assignPlayer(roomCode));
+    this.playerId = response.playerId;
+    this.playerColor = response.playerColor;
   }
 
   onMovePiece(event: { from: Square; to: Square }) {
-    this.gameSocket.sendMove(this.gameCode(), {
+    if (this.playerId === null) {
+      return;
+    }
+
+    this.gameSocket.sendMove(this.roomCode(), {
+      playerId: this.playerId,
       fromRow: event.from.row,
       fromColumn: event.from.column,
       toRow: event.to.row,
