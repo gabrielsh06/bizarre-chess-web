@@ -12,6 +12,7 @@ export interface MoveResult {
 }
 
 export interface MoveRequest {
+  playerId: string | null;
   fromRow: number;
   fromColumn: number;
   toRow: number;

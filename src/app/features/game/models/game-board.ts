@@ -8,8 +8,7 @@ export interface BoardResponse {
 }
 
 export interface CreateGameResponse {
-  gameCode: string;
-  boardResponse: BoardResponse;
+  roomCode: string;
 }
 
 export interface PieceResponse {
@@ -25,4 +24,9 @@ export interface Square {
   column: number;
   color: Color;
   piece?: PieceResponse;
+}
+
+export interface PlayerResponse {
+  playerId: string;
+  playerColor: Color;
 }
