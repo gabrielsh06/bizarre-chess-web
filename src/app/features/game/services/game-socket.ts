@@ -2,18 +2,18 @@ import { Service, signal } from '@angular/core';
 import { Client } from '@stomp/stompjs';
 import { environment } from '@env';
 import { type MoveRequest } from '../models/game-move';
-import { PieceResponse } from '../models/game-board';
+import { type PieceResponse } from '../models/game-board';
 
 @Service()
 export class GameSocket {
   private client!: Client;
   pieces = signal<PieceResponse[]>([]);
 
-  connect(gameCode: string) {
+  connect(roomCode: string) {
     this.client = new Client({
       brokerURL: environment.wsUrl,
       onConnect: () => {
-        this.client.subscribe(`/topic/games/${gameCode}`, (message) => {
+        this.client.subscribe(`/topic/rooms/${roomCode}`, (message) => {
           const pieces = JSON.parse(message.body);
           this.pieces.set(pieces);
         });
@@ -26,9 +26,9 @@ export class GameSocket {
     this.client.activate();
   }
 
-  sendMove(gameCode: string, move: MoveRequest) {
+  sendMove(roomCode: string, move: MoveRequest) {
     this.client.publish({
-      destination: `/app/games/${gameCode}/move`,
+      destination: `/app/rooms/${roomCode}/move`,
       body: JSON.stringify(move),
     });
   }
