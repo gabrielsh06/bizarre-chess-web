@@ -7,13 +7,11 @@
       [class.board__square--white]="square.color === 'WHITE'"
       [class.board__square--selected]="selectedSquare()?.id === square.id"
       (click)="selectSquare(square)">
-
       @if (square.column === 0) {
         <span class="board__coordinate board__coordinate--rank">
           {{ board().rows - square.row }}
         </span>
       }
-
 
       @if (square.piece) {
         <span
