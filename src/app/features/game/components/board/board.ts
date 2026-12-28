@@ -1,5 +1,5 @@
 import { Component, computed, input, output, signal } from '@angular/core';
-import { type BoardResponse, type Square } from '../../models/game-board';
+import { type BoardResponse, type Square, type Color } from '../../models/game-board';
 import { PieceIcon } from '../../pipes/piece-icon';
 
 @Component({
@@ -10,13 +10,17 @@ import { PieceIcon } from '../../pipes/piece-icon';
 })
 export class Board {
   board = input.required<BoardResponse>();
+  playerColor = input.required<Color>();
+  protected isFlipped = computed(() => this.playerColor() === 'BLACK');
 
   squares = computed<Square[]>(() => {
     const { rows, columns, pieces } = this.board();
     const result: Square[] = [];
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < columns; c++) {
+    for (let i = 0; i < rows; i++) {
+      const r = this.isFlipped() ? rows - 1 - i : i;
+      for (let j = 0; j < columns; j++) {
+        const c = this.isFlipped() ? rows - 1 - j : j;
         const piece = pieces.find((p) => p.row === r && p.column === c);
 
         result.push({

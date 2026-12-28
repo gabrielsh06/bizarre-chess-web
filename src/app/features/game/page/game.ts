@@ -15,9 +15,9 @@ export class Game {
   private gameHttp = inject(GameHttp);
   private gameSocket = inject(GameSocket);
   private playerId: string | null = null;
-  private playerColor: Color | null = null;
-  roomCode = signal<string>('');
-  board = signal<BoardResponse>({
+  protected playerColor: Color = 'WHITE';
+  protected roomCode = signal<string>('');
+  protected board = signal<BoardResponse>({
     rows: 8,
     columns: 8,
     pieces: [],
@@ -47,10 +47,11 @@ export class Game {
   private async enterRoom(roomCode: string) {
     this.roomCode.set(roomCode);
 
+    await this.assignPlayer(roomCode);
+
     const board = await this.getBoard(roomCode);
     this.board.set(board);
 
-    await this.assignPlayer(roomCode);
     this.gameSocket.connect(roomCode);
   }
 
