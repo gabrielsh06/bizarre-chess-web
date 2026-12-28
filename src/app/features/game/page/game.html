@@ -41,7 +41,7 @@
           </span>
         </div>
       }
-      <app-board [board]="board()" (move)="onMovePiece($event)" />
+      <app-board [board]="board()" [playerColor]="playerColor" (move)="onMovePiece($event)" />
     </div>
   </div>
 </main>
